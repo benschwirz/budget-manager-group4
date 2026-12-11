@@ -13,10 +13,11 @@ def load_valid(csv_file):
         print(f"error: {error}", file=sys.stderr)
         sys.exit(1)
     valid, invalid = analysis.identify_invalid(df)
-    print(len(valid), len(invalid))
+    print(f"Valid rows: {len(valid)}, invalid rows: {len(invalid)}")
     if not invalid.empty:
-        print("Invalid rows:")
-        print(invalid)
+        print("Invalid rows (not used in the analysis, the file is not changed):")
+        for row in invalid.to_dict("records"):
+            print(f"  Row {row['row']} ({row['id']}): {row['Why']}")
     if valid.empty:
         print("There are no valid transactions in this file.", file=sys.stderr)
         sys.exit(1)

@@ -1,12 +1,12 @@
 import pandas as pd
-from budget_manager.validation import validate_row
+from budget_manager.validation import validate_row, find_problems
 from budget_manager.storage import CSV_COLUMNS
 from pathlib import Path
 
 def load_csv(path):
     path = Path(path)
     if not path.exists():
-        raise ValueError("File not found.")
+        raise ValueError(f"File not found: {path}")
     try:
         df = pd.read_csv(path,dtype=str,keep_default_na=False)
     except pd.errors.EmptyDataError:
@@ -23,14 +23,13 @@ def identify_invalid(df):
     valid = []
     invalid = []
     for r, row in enumerate(df.to_dict("records"), start=2):
+        problems = find_problems(row)
         if row["id"] in duplicated_ids:
-            invalid.append({"row": r, "id": row["id"], "Why": "duplicate id"})
+            problems.append("duplicate id")
+        if problems:
+            invalid.append({"row": r, "id": row["id"], "Why": " | ".join(problems)})
         else:
-            try:
-                transaction = validate_row(row)
-                valid.append(transaction.to_dict())
-            except ValueError as error:
-                invalid.append({"row": r, "id": row["id"], "Why": str(error)})
+            valid.append(validate_row(row).to_dict())
     return pd.DataFrame(valid,columns=CSV_COLUMNS), pd.DataFrame(invalid,columns=["row", "id", "Why"])
 
 def money_columns(valid):
@@ -69,7 +68,9 @@ def expense_ranking_3(valid):
 def category_percentages_4(valid):
     ranking = expense_ranking_3(valid)
     category_pct = ranking.copy()
-    category_pct["share_percentage"] = category_pct["total_spent"] / category_pct.groupby("currency")["total_spent"].transform("sum") * 100
+    spent = category_pct.groupby("currency")["total_spent"]
+    category_pct["total_expenses_currency"] = spent.transform("sum")
+    category_pct["share_percentage"] = category_pct["total_spent"] / category_pct["total_expenses_currency"] * 100
     return category_pct
 
 def filtered_view_5(valid, month=None, category=None):

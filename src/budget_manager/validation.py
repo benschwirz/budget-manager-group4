@@ -44,6 +44,23 @@ def validate_choice(raw_value, allowed, field_name):
         raise ValueError(f"unknown {field_name}: {value}, choose from {allowed}")
     return value
 
+def find_problems(row):
+    problems = []
+    checks = [
+        (validate_id, [row["id"]]),
+        (validate_date, [row["date"]]),
+        (validate_choice, [row["kind"], KINDS, "kind"]),
+        (validate_choice, [row["category"], CATEGORIES, "category"]),
+        (validate_amount, [row["amount"]]),
+        (validate_choice, [row["currency"], CURRENCIES, "currency"]),
+    ]
+    for check, args in checks:
+        try:
+            check(*args)
+        except ValueError as e:
+            problems.append(str(e))
+    return problems
+
 def validate_row(row):
     return Transaction(
         validate_id(row["id"]),

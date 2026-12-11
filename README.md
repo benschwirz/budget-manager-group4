@@ -1,5 +1,7 @@
 # Personal Budget Manager (Release 2)
 
+Group 4 final version (Practical Assignment 2 group presentation). Based on Ben Schwirz's submission, with ideas from Christian, Vince and Maria: all problems per invalid row, a denominator column in the ranking, and clearer messages.
+
 A command-line budget manager: add, list and report transactions, import them from a CSV file, and save them to a JSON file. Every transaction is validated when it enters the program.
 
 ## Setup

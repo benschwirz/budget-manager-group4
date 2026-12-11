@@ -1,0 +1,16 @@
+id,date,kind,category,amount,currency
+T301,2026-12-01,income,salary,2500.00,EUR
+T302,2026-12-02,expense,food,35.20,EUR
+T302,2026-12-03,expense,coffee,3.10,EUR
+T303,2026-12-04,expense,leisure,49.90,USD
+T304,2026-13-05,expense,rent,-745,EUR
+T305,2026-12-06,transfer,food,abc,EUR
+
+
+
+
+
+
+
+
+
